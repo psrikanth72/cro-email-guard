@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>IRIS Recipient Guard</title>
+<title>CRO Email Guard</title>
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
 <script src="guard.js"></script>
 <style>
@@ -37,21 +37,24 @@
 </head>
 <body>
 <header>
-  <h1>IRIS Recipient Guard</h1>
+  <h1>CRO Email Guard</h1>
   <div class="v">Version <span id="ver"></span></div>
 </header>
 
-<div id="sampleBanner" class="banner bad" hidden>
-  <b>Sample client list in use.</b> Real client emails will be blocked until IT sets the live client-list address.
+<div id="setupBanner" class="banner bad" hidden>
+  <b>Not set up yet.</b> The App ID, Tenant ID or client-list link is missing, so emails to clients will be blocked.
 </div>
 
 <section>
   <h2>Protection status</h2>
   <div class="row"><span>Send check</span><span id="stSend" class="pill warn">Checking…</span></div>
   <div class="row"><span>Client list</span><span id="stRepo" class="pill warn">Connecting…</span></div>
+  <div class="row"><span>File</span><span id="stFile">–</span></div>
+  <div class="row"><span>Last saved</span><span id="stSaved">–</span></div>
   <div class="row"><span>Clients / contacts</span><span id="stCounts">–</span></div>
-  <div class="row"><span>Last refreshed</span><span id="stTime">–</span></div>
+  <div class="row"><span>Signed in as</span><span id="stUser">–</span></div>
   <div class="muted" id="stErr"></div>
+  <div style="margin-top:6px;"><button id="btnSignIn" hidden>Sign in to Microsoft 365</button></div>
 </section>
 
 <section>
@@ -80,20 +83,24 @@
 
   function setPill(el, cls, text) { el.className = "pill " + cls; el.textContent = text; }
 
-  function loadRepo(fresh) {
+  function loadRepo(fresh, interactive) {
     setPill($("stRepo"), "warn", "Connecting…");
-    return rgLoadRepository(fresh).then(function (r) {
+    $("btnSignIn").hidden = true;
+    return rgLoadRepository(fresh, interactive).then(function (r) {
       repo = r;
       setPill($("stRepo"), "ok", "Connected");
       $("stCounts").textContent = r.companyCount + " / " + r.contactCount + (r.inactiveCount ? " (" + r.inactiveCount + " inactive)" : "");
-      $("stTime").textContent = r.loadedAt.toLocaleTimeString();
+      $("stFile").textContent = (r.meta && r.meta.name) || "–";
+      $("stSaved").textContent = r.meta && r.meta.modified ? new Date(r.meta.modified).toLocaleString() : "–";
+      $("stUser").textContent = rgRepoCache.user || "–";
       $("stErr").textContent = r.conflicts.length ? "Warning: listed under two clients, treated as unknown: " + r.conflicts.join(", ") : "";
       renderList();
       refreshEmail();
     }, function (e) {
       repo = null;
-      setPill($("stRepo"), "bad", "Not reachable");
-      $("stErr").textContent = (e && e.message ? e.message : String(e)) + " — emails to clients will be blocked until the list can be loaded.";
+      setPill($("stRepo"), "bad", e && e.needsSignIn ? "Sign-in needed" : "Not reachable");
+      $("stErr").textContent = (e && e.message ? e.message : String(e)) + " — emails to clients will be blocked until the list can be read.";
+      $("btnSignIn").hidden = !(e && e.needsSignIn);
     });
   }
 
@@ -169,7 +176,8 @@
 
   Office.onReady(function () {
     $("ver").textContent = RG_CONFIG.VERSION;
-    $("sampleBanner").hidden = RG_CONFIG.REPOSITORY_URL !== RG_CONFIG.SAMPLE_REPOSITORY_URL;
+    $("setupBanner").hidden = rgIsConfigured();
+    $("btnSignIn").onclick = function () { loadRepo(true, true); };
     var sendOk = Office.context.requirements.isSetSupported("Mailbox", "1.12");
     setPill($("stSend"), sendOk ? "ok" : "bad", sendOk ? "Active" : "Not supported – update Outlook");
     $("btnCheck").onclick = runCheck;

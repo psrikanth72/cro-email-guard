@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- IRIS Recipient Guard - add-in only manifest.
+<!-- CRO Email Guard - add-in only manifest.
      Deploy through Microsoft 365 admin center > Settings > Integrated apps > Upload custom apps. -->
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -7,10 +7,10 @@
            xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0"
            xsi:type="MailApp">
   <Id>21077d8d-1954-416d-afbb-1d966e5a018b</Id>
-  <Version>1.0.0.0</Version>
+  <Version>1.1.0.0</Version>
   <ProviderName>IRIS KPO</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
-  <DisplayName DefaultValue="IRIS Recipient Guard"/>
+  <DisplayName DefaultValue="CRO Email Guard"/>
   <Description DefaultValue="Checks recipients, client and attachments before an email leaves IRIS, to prevent sending client data to the wrong person."/>
   <IconUrl DefaultValue="https://psrikanth72.github.io/iris-recipient-guard/icon-64.png"/>
   <HighResolutionIconUrl DefaultValue="https://psrikanth72.github.io/iris-recipient-guard/icon-128.png"/>
@@ -105,8 +105,8 @@
           <bt:Url id="Taskpane.Url" DefaultValue="https://psrikanth72.github.io/iris-recipient-guard/taskpane.html"/>
         </bt:Urls>
         <bt:ShortStrings>
-          <bt:String id="GroupLabel" DefaultValue="IRIS Recipient Guard"/>
-          <bt:String id="PaneButtonLabel" DefaultValue="Recipient Guard"/>
+          <bt:String id="GroupLabel" DefaultValue="CRO Email Guard"/>
+          <bt:String id="PaneButtonLabel" DefaultValue="CRO Email Guard"/>
         </bt:ShortStrings>
         <bt:LongStrings>
           <bt:String id="PaneButtonTip" DefaultValue="Show protection status, pick the client company and check this email before sending."/>
